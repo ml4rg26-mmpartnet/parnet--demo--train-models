@@ -146,9 +146,14 @@ Content of the `project-parnet-meta.code-workspace` file, which you can open in 
 ├── LICENSE
 ├── notebooks
 │   ├── demo--train-spliceosome-hepg2
+│   │   ├── binding_classifier.prepare_datasets.py.ipynb   ← deprecated; moved below
 │   │   ├── evaluate_retrained_models.py.ipynb
 │   │   ├── prepare_datasets.py.ipynb
 │   │   └── train_from_pretrained.py.ipynb
+│   ├── demo--binding-classifier-spliceosome-hepg2
+│   │   ├── prepare_datasets.py.ipynb
+│   │   ├── train_from_pretrained.py.ipynb
+│   │   └── evaluate_retrained_models.py.ipynb
 │   └── diagnostics
 │       ├── explore_2000nt_datasets.py.ipynb
 │       └── explore_600nt_hfds_source.py.ipynb
@@ -322,6 +327,53 @@ Precomputed results:
 │           ├── run_config.yaml
 │           └── tensorboard_logs
 └── spliceosome-hepg2.precomputed.tar.gz
+```
+
+### Binding classification (spliceosome HepG2)
+
+Binary binding / non-binding classification over the same 9 spliceosome RBPs:
+given a 600-nt sequence, predict which RBPs have a peak overlapping it.
+This is a complementary task to the signal-regression demo above — same backbone,
+same data split, different head and loss.
+
+**Three peak sources** are supported (set `params_peak_source` in each notebook):
+
+| `params_peak_source` | Peak calls used |
+|---|---|
+| `pureclip` | PureCLIP crosslink sites (single file per replicate) |
+| `narrowpeak_intersect` | NarrowPeak intersection across replicates (stringent) |
+| `narrowpeak_union` | NarrowPeak union across replicates (permissive) |
+
+**Notebooks:** [`notebooks/demo--binding-classifier-spliceosome-hepg2/`](notebooks/demo--binding-classifier-spliceosome-hepg2/)
+
+| Notebook | What it does |
+|---|---|
+| `prepare_datasets.py.ipynb` | Intersects tiles with peak calls → binary label tensor per tile; exports one `.pt` dataset per peak source |
+| `train_from_pretrained.py.ipynb` | Attaches a global-avg-pool + Linear head to the pretrained backbone; fine-tunes with `BCEWithLogitsLoss` |
+| `evaluate_retrained_models.py.ipynb` | Test-set inference → per-RBP AUROC, AUPRC, accuracy, F1; ROC and PR curve plots |
+
+**Prerequisites:**
+
+- Precomputed spliceosome-HepG2 results (same as the signal-regression demo):
+  `results/spliceosome-hepg2.precomputed/` — see the spliceosome section above.
+- NAS mount at `/mnt/storage-nas-fast-2/` for the `prepare_datasets` notebook
+  (peak BED files). Paths are configured in `config/filepaths.yaml` under `peaks:`.
+  The train and evaluate notebooks only read local `.pt` files and do not require NAS.
+
+**Output** (one set per peak source, written automatically based on `params_peak_source`):
+
+```bash
+results/spliceosome-hepg2-binding.{peak_source}/
+├── datasets/
+│   ├── dataset.pt             # binary-label dataset
+│   ├── dataset.metadata.yaml
+│   └── rbp_cts.tsv
+└── training/{run_id}/
+    ├── checkpoints/
+    ├── csv_logs/
+    ├── model.statedict.pt     # state-dict bundle (backbone + head weights + config)
+    ├── run_config.yaml
+    └── tensorboard_logs/
 ```
 
 ---

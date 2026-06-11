@@ -34,3 +34,16 @@ results:
   filtered_dataset_spliceosome_hepg2_hfds: results/spliceosome-hepg2/datasets/dataset.hfds
   # Full-set 600 nt dataset filtered for total CLIP signal — NAS mount required
   filtered_dataset_full_set_total_clip: /mnt/storage-nas-fast-2/research/projects/hzm/parnet-analyses/20260602_ml4rg26_deconvgclip_data/eclip_600bp_signalfiltered.pt.gz
+  # Spliceosome binding classifier — inputs used by prepare_datasets.py.ipynb
+  spliceosome_hepg2_precomputed_dir: results/spliceosome-hepg2.precomputed/datasets
+  spliceosome_hepg2_tiles_bed: results/spliceosome-hepg2/datasets/tiles.bed
+
+# ── NAS-mounted peak call directories (absolute paths, NAS mount required) ──────
+# Filenames are appended in prepare_datasets.py.ipynb:
+#   pureclip           : {pureclip_dir}/{RBP_CT}/peaks.crosslink.bed6
+#   narrowpeak_intersect: {narrowpeak_dir}/{RBP_CT}/narrowPeak.1_1-2_1.bed.gz
+#   narrowpeak_union   : {narrowpeak_dir}/{RBP_CT}/narrowPeak.1_1.bed.gz  (rep 1)
+#                        {narrowpeak_dir}/{RBP_CT}/narrowPeak.2_1.bed.gz  (rep 2)
+peaks:
+  pureclip_dir:   /mnt/storage-nas-fast-2/research/projects/hzm/parnet-analyses/MANUAL/parnet_encore_eclip/bed6_peaks_pureclip
+  narrowpeak_dir: /mnt/storage-nas-fast-2/research/projects/hzm/parnet-analyses/MANUAL/parnet_encore_eclip/bed10_peaks_narrowpeaks/GRCh38
